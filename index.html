@@ -1,103 +1,248 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="mirage">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Фантики — ставки на CS2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ФАНТИК-БУКМЕКЕР · CS2</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14'>🎟</text></svg>">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header class="top">
-  <div class="brand">ФАНТИКИ <span>CS2</span></div>
-  <div class="clock"><b id="clock">00:00:00</b><small id="clockState">пауза</small></div>
-  <div class="actions">
-    <button class="ghost" data-act="settings">Настройки</button>
-    <button class="ghost" data-act="reset">Новый матч</button>
-    <button class="ghost" data-act="export">Экспорт</button>
-    <button class="ghost" data-act="import">Импорт</button>
+<div class="bg" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <span class="mesh"></span><span class="grain"></span>
+</div>
+
+<header class="nav">
+  <a class="brand" href="#board"><span class="mark">Ф</span><span class="brand-txt">ФАНТИК-БУКМЕКЕР<small>CS2 · общий состав</small></span></a>
+  <nav class="links">
+    <a href="#board" data-nav="board">Матч</a>
+    <a href="#bet" data-nav="bet">Ставка</a>
+    <a href="#roster" data-nav="roster">Состав</a>
+    <a href="#bets" data-nav="bets">Реестр</a>
+    <a href="#history" data-nav="history">История</a>
+    <a href="#sync" data-nav="sync">Синхронизация</a>
+  </nav>
+  <div class="nav-right">
+    <div class="timer"><b id="clock">00:00:00</b><small id="clockState">таймер на паузе</small></div>
+    <span class="pill" id="capPill">предел K 15.00</span>
+    <button class="pill sync off" id="syncPill" data-act="goSync">локально</button>
+    <button class="icon" id="soundBtn" data-act="sound" aria-label="Звук">🔊</button>
   </div>
 </header>
 
-<main class="grid">
+<main>
+  <section class="card wide" id="hltvCard"></section>
+<section class="card hero" id="board">
+  <div class="hero-head">
+    <div class="team left"><span class="side ct">CT</span><span class="tname" id="nameA">NAVI</span></div>
+    <div class="score"><b id="bigA">0</b><i>:</i><b id="bigB">0</b></div>
+    <div class="team right"><span class="tname" id="nameB">FaZe</span><span class="side t">T</span></div>
+  </div>
+  <div class="hero-status" id="boardStatus"></div>
+  <div class="odds"><div id="oddA"></div><div id="oddB"></div></div>
+  <div class="prob"><div class="prob-fill" id="probFill"></div></div>
+  <div class="prob-text" id="probText"></div>
+  <div class="ticker" id="ticker"></div>
+</section>
 
-  <section class="card wide" id="board"></section>
+<div class="cols">
 
-  <section class="card">
-    <h2>Счёт</h2>
-    <div class="score-controls">
-      <button class="plus" data-act="plus" data-team="0">+1 <span id="plusA"></span></button>
-      <button class="plus" data-act="plus" data-team="1">+1 <span id="plusB"></span></button>
+  <section class="card" id="desk">
+    <h2>Пульт матча</h2>
+    <div class="plus-row">
+      <button class="plus a" id="plusA" data-act="plus" data-team="0"><b>+1</b><span id="plusAName">NAVI</span></button>
+      <button class="plus b" id="plusB" data-act="plus" data-team="1"><b>+1</b><span id="plusBName">FaZe</span></button>
     </div>
     <div class="row">
-      <input id="scoreA" type="number" min="0">
-      <input id="scoreB" type="number" min="0">
-      <button data-act="score">Обновить</button>
+      <input id="inA" type="number" min="0" aria-label="Раунды команды 1">
+      <input id="inB" type="number" min="0" aria-label="Раунды команды 2">
+      <button id="applyScore" data-act="score">Внести счёт</button>
     </div>
     <div class="row">
-      <select id="winner"></select>
-      <button class="ghost" data-act="finish">Завершить вручную</button>
+      <select id="winnerSel" aria-label="Победитель"></select>
+      <button class="ghost" id="finishBtn" data-act="finish">Завершить</button>
+      <button class="ghost" id="newMatchBtn" data-act="newMatch">Новый матч</button>
     </div>
-    <div id="log" class="log"></div>
+    <div class="log" id="log"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="bet">
     <h2>Приём ставки</h2>
     <div class="row">
-      <select id="betPlayer"></select>
-      <span class="muted" id="betBalance"></span>
+      <select id="betPlayer" aria-label="Игрок"></select>
+      <span class="bal" id="betBal"></span>
     </div>
     <div class="picks" id="picks"></div>
     <div class="row">
-      <input id="stake" type="number" min="1" value="100">
+      <input id="stake" type="number" min="1" value="100" aria-label="Ставка в фантиках">
       <button class="chip" data-act="chip" data-v="50">50</button>
       <button class="chip" data-act="chip" data-v="100">100</button>
       <button class="chip" data-act="chip" data-v="500">500</button>
       <button class="chip" data-act="chip" data-v="all">всё</button>
     </div>
     <button class="primary" id="placeBtn" data-act="place">Принять ставку</button>
-    <div class="muted" id="betHint"></div>
+    <div class="hint" id="betHint"></div>
   </section>
 
-  <section class="card wide">
-    <div class="tabs">
-      <button class="tab active" data-act="tab" data-tab="bets">Ставки</button>
-      <button class="tab" data-act="tab" data-tab="history">История K</button>
-      <button class="tab" data-act="tab" data-tab="players">Игроки</button>
+  <section class="card control" id="control">
+    <h2>Пульт конторы <span class="sub">всё применяется мгновенно</span></h2>
+    <div class="ctl-grid">
+      <label class="ctl">Сила команды 1 <output id="valRating">0.50</output>
+        <input id="ctlRating" type="range" min="0.05" max="0.95" step="0.01"></label>
+      <label class="ctl">Маржа <output id="valMargin">0.92</output>
+        <input id="ctlMargin" type="range" min="0.7" max="1" step="0.01"></label>
+      <label class="ctl">Предел K матча <output id="valMax">15.00</output>
+        <input id="ctlMax" type="range" min="2" max="50" step="0.5"></label>
+      <label class="ctl">Вес стартовой оценки <output id="valPrior">8</output>
+        <input id="ctlPrior" type="range" min="0" max="24" step="1"></label>
+      <label class="ctl">Раундов до победы
+        <select id="ctlTarget"><option value="13">13 · MR12</option><option value="16">16 · MR15</option><option value="10">10 · короткий</option><option value="7">7 · блиц</option></select></label>
+      <label class="ctl">Стартовый банк
+        <span class="stepper"><button class="mini" id="bankMinus" data-act="bank" data-d="-100">−</button><input id="ctlBank" type="number" step="100" min="0"><button class="mini" id="bankPlus" data-act="bank" data-d="100">+</button></span></label>
+      <label class="ctl">Тема оформления
+        <select id="ctlTheme"><option value="mirage">Mirage · песок и лёд</option><option value="nuke">Nuke · сталь и лайм</option><option value="candy">Candy · фантик-неон</option></select></label>
+      <label class="ctl switch">Таймер<input id="ctlTimer" type="checkbox"><span class="track"></span></label>
+      <label class="ctl switch">Звук<input id="ctlSound" type="checkbox"><span class="track"></span></label>
+      <label class="ctl switch">Свободный состав<input id="ctlRoster" type="checkbox"><span class="track"></span></label>
+      <label class="ctl switch">Плотные таблицы<input id="ctlCompact" type="checkbox"><span class="track"></span></label>
     </div>
-    <div id="table"></div>
+    <div class="row">
+      <button class="ghost" id="modelReset" data-act="modelReset">Сброс модели</button>
+      <button class="ghost" id="modelRandom" data-act="modelRandom">Случайная модель</button>
+      <button class="ghost" id="exportBtn" data-act="export">Экспорт</button>
+      <button class="ghost" id="importBtn" data-act="import">Импорт</button>
+    </div>
   </section>
 
-  <section class="card wide">
-    <h2>Коэффициент за раунд</h2>
-    <div id="chart"></div>
-  </section>
+</div>
+
+<section class="card" id="roster">
+  <h2>Состав игроков <span class="sub" id="rosterCount"></span></h2>
+  <p class="note" id="rosterLockNote"></p>
+  <div class="row">
+    <input id="rosterSearch" class="grow" placeholder="Поиск игрока">
+    <select id="rosterSort"><option value="roster">порядок состава</option><option value="balance">по балансу</option><option value="profit">по итогу</option><option value="name">по имени</option></select>
+    <button class="ghost" id="copyRosterBtn" data-act="copyRoster">Скопировать roster.js</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Игрок</th><th class="num">Баланс</th><th class="num">Ставок</th><th class="num">В игре</th><th class="num">Итог</th><th></th></tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+  </div>
+  <div class="row">
+    <input id="newName" placeholder="Новый игрок">
+    <input id="newBank" type="number" value="1000">
+    <button id="addBtn" data-act="addPlayer">Добавить</button>
+    <select id="depPlayer" aria-label="Кого пополнить"></select>
+    <input id="depAmount" type="number" value="500">
+    <button id="depBtn" data-act="deposit">Пополнить</button>
+  </div>
+  <p class="note tiny">Строки можно перетаскивать — порядок состава тоже станет общим. Клик по игроку выбирает его для приёма ставки.</p>
+</section>
+
+<section class="card" id="sync">
+  <h2>Общая комната</h2>
+  <p class="note">Состав у всех одинаковый уже сейчас: он читается из <code>js/roster.js</code> в репозитории. Чтобы общими были ещё и балансы, ставки и счёт матча, подключи хранилище — и впиши его параметры в <code>ROSTER.sync</code>, тогда каждый посетитель подключится сам.</p>
+  <div class="ctl-grid">
+    <label class="ctl">Хранилище
+      <select id="syncMode"><option value="off">выключено · только этот браузер</option><option value="firebase">Firebase Realtime Database</option><option value="jsonbin">JSONBin.io</option><option value="custom">Свой endpoint (GET/PUT JSON)</option></select></label>
+    <label class="ctl wide">Ссылка
+      <input id="syncUrl" placeholder="https://проект-default-rtdb.firebaseio.com/fantiks.json"></label>
+    <label class="ctl wide">X-Master-Key
+      <input id="syncKey" placeholder="ключ JSONBin"></label>
+    <label class="ctl">Опрос, секунд <output id="valInterval">5 с</output>
+      <input id="syncInterval" type="range" min="2" max="30" step="1"></label>
+  </div>
+  <div class="row">
+    <button class="primary inline" id="syncConnect" data-act="syncConnect">Подключить</button>
+    <button class="ghost" id="syncNow" data-act="syncNow">Обменяться сейчас</button>
+    <button class="ghost" id="syncOff" data-act="syncOff">Отключить</button>
+  </div>
+  <div class="sync-status off" id="syncStatus"></div>
+  <p class="note tiny">Firebase: создай Realtime Database в тестовом режиме и возьми ссылку вида <code>https://…firebaseio.com/fantiks.json</code>. JSONBin: ссылка <code>https://api.jsonbin.io/v3/b/ID</code> плюс ключ. Ключ в публичном репозитории виден всем — для учебной комнаты это нормально, для секретов не используй.</p>
+</section>
+
+<section class="card" id="bets">
+  <h2>Реестр ставок</h2>
+  <div class="row">
+    <input id="betSearch" class="grow" placeholder="Поиск по игроку или команде">
+    <select id="betSort"><option value="new">сначала новые</option><option value="stake">по ставке</option><option value="odds">по коэффициенту</option><option value="payout">по выплате</option></select>
+  </div>
+  <div class="chips">
+    <button class="chip on" data-act="filter" data-f="all">все</button>
+    <button class="chip" data-act="filter" data-f="open">в игре</button>
+    <button class="chip" data-act="filter" data-f="won">выигрыши</button>
+    <button class="chip" data-act="filter" data-f="lost">проигрыши</button>
+    <button class="chip" data-act="filter" data-f="refund">возвраты</button>
+    <span class="sep"></span>
+    <button class="chip alt" data-act="preset" data-p="open">вид: живой риск</button>
+    <button class="chip alt" data-act="preset" data-p="big">вид: крупные ≥ 300</button>
+    <button class="chip alt" data-act="preset" data-p="lost">вид: разбор проигрышей</button>
+  </div>
+  <div class="chips" id="viewsRow"></div>
+  <div class="row">
+    <input id="viewName" class="grow" placeholder="Название своего вида">
+    <button class="ghost" id="saveViewBtn" data-act="saveView">Сохранить вид</button>
+  </div>
+  <div class="bulk" id="bulkBar">
+    <span id="bulkCount"></span>
+    <button class="mini" id="bulkRefund" data-act="bulkRefund">Вернуть выбранные</button>
+    <button class="mini danger" id="bulkDelete" data-act="bulkDelete">Удалить записи</button>
+    <button class="mini ghost" id="bulkClear" data-act="bulkClear">Снять выбор</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="sel"><input type="checkbox" id="selAll" data-act="selAll" aria-label="Выбрать все"></th><th>ID</th><th>Игрок</th><th>Тип</th><th>На</th><th class="num">Ставка</th><th class="num">K</th><th>Таймер</th><th>Итог</th><th class="num">Выплата</th></tr></thead>
+      <tbody id="betsBody"></tbody>
+    </table>
+  </div>
+  <div class="summary" id="betsSummary"></div>
+  <p class="note tiny">Удаление записи не трогает балансы — это чистка реестра. Любое разрушающее действие можно откатить кнопкой в уведомлении.</p>
+</section>
+
+<section class="card" id="history">
+  <h2>История коэффициентов за раунд</h2>
+  <div class="chips">
+    <button class="chip on" data-act="series" data-s="r1">K раунд · CT</button>
+    <button class="chip on" data-act="series" data-s="r2">K раунд · T</button>
+    <button class="chip" data-act="series" data-s="k1">K матча · CT</button>
+    <button class="chip" data-act="series" data-s="k2">K матча · T</button>
+  </div>
+  <div id="chart"></div>
+  <div id="probChart"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Таймер</th><th class="num">Счёт</th><th class="num">K раунд · CT</th><th class="num">K раунд · T</th><th class="num">Оценка CT</th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table>
+  </div>
+</section>
 
 </main>
 
-<dialog id="settings">
-  <form method="dialog">
-    <h2>Настройки</h2>
-    <label>Команда 1<input id="setTeamA"></label>
-    <label>Команда 2<input id="setTeamB"></label>
-    <label>Сила команды 1 (0.30–0.70)<input id="setRating" type="number" step="0.01"></label>
-    <label>Маржа (0.80–1.00)<input id="setMargin" type="number" step="0.01"></label>
-    <label>Предел K матча<input id="setMax" type="number" step="0.5"></label>
-    <label>Вес стартовой оценки<input id="setPrior" type="number" step="1"></label>
-    <label>Раундов до победы<input id="setTarget" type="number" step="1"></label>
-    <label>Стартовый банк игрока<input id="setBank" type="number" step="50"></label>
-    <menu>
-      <button class="ghost" value="cancel">Отмена</button>
-      <button class="primary" value="ok" data-act="saveSettings">Сохранить</button>
-    </menu>
-  </form>
-</dialog>
+<div class="scrim" id="scrim" data-act="drawerClose"></div>
+<aside class="drawer" id="drawer" aria-label="Карточка ставки">
+  <div class="drawer-head"><h2>Карточка ставки</h2><button class="icon" id="drawerClose" data-act="drawerClose" aria-label="Закрыть">✕</button></div>
+  <div id="drawerBody"></div>
+  <div class="drawer-actions" id="drawerActions"></div>
+</aside>
 
+<div class="toasts" id="toasts"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
+<script src="js/roster.js"></script>
 <script src="js/odds.js"></script>
 <script src="js/store.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/odds.js"></script>
+<script src="js/store-firebase.js"></script>
+<script src="js/app.js"></script>
+<script src="js/hltv.js"></script>
 </body>
 </html>

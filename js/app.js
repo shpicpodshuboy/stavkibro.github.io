@@ -31,7 +31,7 @@ function pushSettled(list) {
 
 function renderClock() {
   $("#clock").textContent = clockText();
-  $("#clockState").textContent = state.match.running ? "идёт" : "пауза";
+  $("#clockState").textContent = state.match.finished ? "финал" : state.match.startedAt ? "идёт" : "пауза";
 }
 
 function renderBoard() {
@@ -231,7 +231,6 @@ function applySettings() {
 }
 
 function exportJson() {
-  fold();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

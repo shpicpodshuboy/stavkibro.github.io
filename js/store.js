@@ -11,9 +11,8 @@ function freshMatch() {
     prior: 8,
     finished: false,
     winner: -1,
-    elapsed: 0,
-    mark: Date.now(),
-    running: false
+    startedAt: null,
+    finishedAt: null
   };
 }
 
@@ -23,7 +22,7 @@ function freshState() {
 
 function normalize(data) {
   return {
-    match: Object.assign(freshMatch(), data.match, { running: false, mark: Date.now() }),
+    match: Object.assign(freshMatch(), data.match),
     accounts: data.accounts || [],
     bets: data.bets || [],
     history: data.history || [],
@@ -40,27 +39,23 @@ let state = load();
 
 function resume() {
   const m = state.match;
-  if (m.running) return;
-  m.running = true;
-  m.mark = Date.now();
+  if (!m.startedAt) m.startedAt = Date.now();
 }
 
-function fold() {
+function freeze() {
   const m = state.match;
-  if (!m.running) return;
-  m.elapsed += Date.now() - m.mark;
-  m.mark = Date.now();
+  if (m.startedAt && !m.finishedAt) m.finishedAt = Date.now();
 }
 
 function clockText() {
   const m = state.match;
-  const total = Math.floor((m.elapsed + (m.running ? Date.now() - m.mark : 0)) / 1000);
+  if (!m.startedAt) return "00:00:00";
+  const total = Math.floor(((m.finishedAt || Date.now()) - m.startedAt) / 1000);
   const pad = v => String(v).padStart(2, "0");
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
 }
 
 function save() {
-  fold();
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
@@ -112,7 +107,7 @@ function finishMatch(winner) {
   const m = state.match;
   m.finished = true;
   m.winner = winner;
-  fold();
+  freeze();
   open.forEach(b => b.type === "match" ? pay(b, b.team === winner) : refund(b));
   save();
   return open;
@@ -132,13 +127,9 @@ function updateScore(a, b) {
   else if (a === m.target - 1 && b === m.target - 1) m.target += 3;
 
   state.history.push({
-    time: time,
-    a: a,
-    b: b,
-    k1: kOf(m, 0, "match"),
-    k2: kOf(m, 1, "match"),
-    r1: kOf(m, 0, "round"),
-    r2: kOf(m, 1, "round"),
+    time: time, a: a, b: b,
+    k1: kOf(m, 0, "match"), k2: kOf(m, 1, "match"),
+    r1: kOf(m, 0, "round"), r2: kOf(m, 1, "round"),
     p1: roundProb(m)
   });
   save();
@@ -154,15 +145,9 @@ function placeBet(name, type, team, stake) {
   if (!(stake > 0) || stake > acc.balance) return { error: "Недостаточно фантиков" };
   const bet = {
     id: state.bets.length + 1,
-    owner: acc.name,
-    type: type,
-    team: team,
-    stake: stake,
-    odds: kOf(m, team, type),
-    state: "open",
-    payout: 0,
-    round: m.score[0] + m.score[1],
-    time: clockText()
+    owner: acc.name, type: type, team: team, stake: stake,
+    odds: kOf(m, team, type), state: "open", payout: 0,
+    round: m.score[0] + m.score[1], time: clockText()
   };
   acc.balance -= stake;
   state.bets.push(bet);

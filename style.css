@@ -3,6 +3,8 @@
   --green:#3fb950; --red:#f85149; --yellow:#d29922; --blue:#58a6ff; --orange:#f0883e;
 }
 *{box-sizing:border-box}
+#hltvStatus{margin-top:6px;font-size:13px}
+.error{color:var(--red)}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",Roboto,system-ui,sans-serif}
 h2{margin:0 0 12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
